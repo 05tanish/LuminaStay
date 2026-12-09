@@ -25,9 +25,13 @@ export const App = express()
 // Trust Render / reverse-proxy headers (X-Forwarded-For, X-Forwarded-Proto)
 App.set('trust proxy', 1);
 
-const allowedOrigins = CORS_ORIGIN.split(',')
-  .map((origin) => origin.trim().replace(/\/+$/, ''))
-  .filter(Boolean);
+const allowedOrigins = Array.from(new Set(
+  [CORS_ORIGIN, process.env.FRONTEND_URL]
+    .filter(Boolean)
+    .flatMap((val) => val.split(','))
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean)
+));
 
 App.use(helmet());
 App.use(cookieParser());
@@ -38,7 +42,7 @@ App.use(cors({
     if (allowedOrigins.includes(normalized)) {
       return callback(null, true);
     }
-    return callback(new Error(`Origin ${origin} not allowed by CORS`));
+    return callback(new AppError(`Origin ${origin} not allowed by CORS`, 403));
   },
   credentials: true
 }));
