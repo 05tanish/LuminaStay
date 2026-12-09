@@ -53,7 +53,7 @@ const router = Router();
  *         description: Invite created
  */
 router.post("/",
-  rateLimiter({ window: 60 * 1000, limit: 3, message: "Too Many Invites Created wait for some seonds " }), protect, authorize("ADMIN", "SUPER_ADMIN"), validate(createInviteSchema), createInvite);
+  rateLimiter({ window: 60, limit: 3, message: "Too many invites created. Please wait a minute." }), protect, authorize("ADMIN", "SUPER_ADMIN"), validate(createInviteSchema), createInvite);
 
 /**
  * @swagger

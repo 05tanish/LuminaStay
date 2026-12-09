@@ -38,7 +38,7 @@ export const refreshTokens = asyncHandler(async (req, res) => {
   // Verify the user still exists and hasn't been deleted
   const user = await prisma.user.findUnique({
     where: { id: decoded.id },
-    select: { id: true, name: true, email: true, role: true }
+    select: { id: true, name: true, email: true, role: true, hostelId: true }
   });
 
   if (!user) {
@@ -58,7 +58,8 @@ export const refreshTokens = asyncHandler(async (req, res) => {
       id: user.id,
       name: user.name,
       email: user.email,
-      role: user.role
+      role: user.role,
+      hostelId: user.hostelId
     }
   });
 });

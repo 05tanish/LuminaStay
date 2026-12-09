@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { App } from './app.js'
 import { PORT } from './config/env.js'
-import { prisma } from './config/db.js'
+import { prisma, pool } from './config/db.js'
 import { redis } from './config/redis.js'
 import { logger } from './utils/logger.js'
 
@@ -24,6 +24,7 @@ const shutdown = async (signal) => {
     try {
       //  prisma was referenced but never imported — now properly imported
       await prisma.$disconnect();
+      await pool.end();
       logger.info("Database disconnected");
 
       //  Also disconnect Redis during shutdown

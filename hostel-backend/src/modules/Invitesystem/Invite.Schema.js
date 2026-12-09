@@ -4,7 +4,7 @@ import { z } from "zod";
 
 export const createInviteSchema = z.object({
   email: z.string().email("Invalid email").optional(),
-  role: z.enum(["ADMIN", "STAFF", "USER"]),
+  role: z.enum(["ADMIN", "STUDENT"]),
   hostelId: z.string().uuid("Invalid hostel ID"),
   type: z.enum(["EMAIL", "OPEN"]),
 }).refine(data => {

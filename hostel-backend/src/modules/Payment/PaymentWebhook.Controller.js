@@ -10,7 +10,7 @@ export const razorpayWebhook = asyncHandler(async (req, res) => {
   }
 
   try {
-    await verifyWebhookService(req.body, signature);
+    await verifyWebhookService(req.rawBody || req.body, signature);
 
     //  Always return 200 — Razorpay expects this to avoid retries
     res.status(200).json({ status: "ok" });

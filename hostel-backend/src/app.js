@@ -22,13 +22,32 @@ import { AppError } from './utils/AppError.js'
 
 export const App = express()
 
+// Trust Render / reverse-proxy headers (X-Forwarded-For, X-Forwarded-Proto)
+App.set('trust proxy', 1);
+
+const allowedOrigins = CORS_ORIGIN.split(',')
+  .map((origin) => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
 App.use(helmet());
 App.use(cookieParser());
 App.use(cors({
-  origin: CORS_ORIGIN,
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    const normalized = origin.replace(/\/+$/, '');
+    if (allowedOrigins.includes(normalized)) {
+      return callback(null, true);
+    }
+    return callback(new Error(`Origin ${origin} not allowed by CORS`));
+  },
   credentials: true
 }));
-App.use(express.json({ limit: '10kb' }))
+App.use(express.json({
+  limit: '10kb',
+  verify: (req, _res, buf) => {
+    req.rawBody = buf;
+  }
+}))
 App.use(requestLogger)
 
 App.get('/health', (req, res) => {

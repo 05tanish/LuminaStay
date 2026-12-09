@@ -1,7 +1,7 @@
 import { AppError } from '../utils/AppError.js'
 import { logger } from '../utils/logger.js'
 
-export const globalErrorHandler = (err, req, res) => {
+export const globalErrorHandler = (err, req, res, _next) => {
   err.statusCode = err.statusCode || 500;
   err.status = err.status || 'error';
 

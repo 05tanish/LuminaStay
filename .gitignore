@@ -5,7 +5,7 @@
 
 # Dependencies
 node_modules/
-
+docs
 # OS metadata
 .DS_Store
 Thumbs.db

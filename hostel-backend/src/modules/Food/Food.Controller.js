@@ -60,10 +60,14 @@ export const createWeeklyMenu = asyncHandler(async (req, res) => {
 });
 
 export const getWeeklyMenu = asyncHandler(async (req, res) => {
-  const { startDate } = req.query;
+  let { startDate } = req.query;
 
   if (!startDate) {
-    throw new AppError("startDate is required", 400);
+    const now = new Date();
+    const day = now.getDay();
+    const diffToMonday = day === 0 ? -6 : 1 - day;
+    now.setDate(now.getDate() + diffToMonday);
+    startDate = now.toISOString().split('T')[0];
   }
 
   const menus = await getWeeklyMenuService(startDate);

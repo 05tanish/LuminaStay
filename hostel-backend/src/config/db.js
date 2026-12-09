@@ -5,10 +5,10 @@ import pg from "pg";
 import { logger } from "../utils/logger.js";
 
 // Create an optimized connection pool — handles connection reuse and limits
-const pool = new pg.Pool({
+export const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
-  max: 20,                      // Maximum active connections in pool (reduced from 50)
-  min: 2,                       // Minimum idle connections to keep open (reduced from 5)
+  max: 10,                      // Maximum active connections in pool
+  min: 0,                       // Allow idle connections to close cleanly with Neon serverless
   idleTimeoutMillis: 30000,     // Close idle connections after 30 seconds
   connectionTimeoutMillis: 10000, // Error out if connection takes > 10 seconds
   keepAlive: true,              // Enable TCP keep-alive

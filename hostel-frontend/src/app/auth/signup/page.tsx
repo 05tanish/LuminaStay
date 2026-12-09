@@ -3,7 +3,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
@@ -59,7 +59,7 @@ function redirectByRole(role: string, router: ReturnType<typeof useRouter>) {
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
-export default function SignupPage() {
+function SignupContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const setAuth = useAuthStore((s) => s.setAuth);
@@ -382,5 +382,21 @@ export default function SignupPage() {
         </div>
       </CardFooter>
     </Card>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense
+      fallback={
+        <Card className="shadow-2xl">
+          <CardContent className="flex flex-col items-center justify-center py-12">
+            <Loader2 className="h-10 w-10 animate-spin text-indigo-600" />
+          </CardContent>
+        </Card>
+      }
+    >
+      <SignupContent />
+    </Suspense>
   );
 }

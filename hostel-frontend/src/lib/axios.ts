@@ -2,7 +2,7 @@ import axios, { AxiosError } from "axios";
 import { toast } from "sonner";
 import { useAuthStore } from "@/store/auth-store";
 
-export const baseURL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5003/api";
+export const baseURL = process.env.NEXT_PUBLIC_API_URL || "/api";
 
 export const api = axios.create({
   baseURL,

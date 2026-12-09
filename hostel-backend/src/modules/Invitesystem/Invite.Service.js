@@ -33,21 +33,25 @@ export const createInviteService = async ({
 
   const expiresAt = new Date();
   expiresAt.setHours(expiresAt.getHours() + expiresInHours);
-  const existingInvite = await prisma.invite.findFirst({
-    where: {
-      email,
-      hostelId,
-      used: false,
-      expiresAt: {
-        gt: new Date()
-      }
-    }
-  });
-
-  if (existingInvite) {
-    throw new AppError("An active invite already exists for this email and hostel", 400);
-  } else if (type === "EMAIL" && !email) {
+  if (type === "EMAIL" && !email) {
     throw new AppError("Email is required for EMAIL type invite", 400);
+  }
+
+  if (type === "EMAIL" && email) {
+    const existingInvite = await prisma.invite.findFirst({
+      where: {
+        email,
+        hostelId,
+        used: false,
+        expiresAt: {
+          gt: new Date()
+        }
+      }
+    });
+
+    if (existingInvite) {
+      throw new AppError("An active invite already exists for this email and hostel", 400);
+    }
   }
   const invite = await prisma.invite.create({
     data: {
@@ -196,14 +200,20 @@ export const sendInviteEmailService = async ({ code, email, originUrl }) => {
     throw new AppError("This invite is bound to a different email address", 400);
   }
 
-  const inviteLink = `${originUrl}/auth/signup?code=${invite.code}`;
+  const cleanOrigin = originUrl.replace(/\/+$/, '');
+  const inviteLink = `${cleanOrigin}/auth/signup?code=${invite.code}`;
+  const hostel = await prisma.hostel.findUnique({
+    where: { id: invite.hostelId },
+    select: { name: true }
+  });
 
   try {
     await sendInviteEmail({
       email,
       inviteLink,
-      code: invite.code,
+      inviteCode: invite.code,
       role: invite.role,
+      hostelName: hostel?.name || "Hostel Management System",
       expiresAt: invite.expiresAt
     });
 

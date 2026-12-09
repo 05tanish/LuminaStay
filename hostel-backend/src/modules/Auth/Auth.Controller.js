@@ -159,7 +159,8 @@ export const login = asyncHandler(async (req, res) => {
             id: user.id,
             name: user.name,
             email: user.email,
-            role: user.role
+            role: user.role,
+            hostelId: user.hostelId
         }
     });
 });
@@ -168,13 +169,7 @@ export const login = asyncHandler(async (req, res) => {
 export const logout = asyncHandler(async (req, res) => {
     const userId = req.user?.id;
 
-    if (userId) {
-        await clearAuthCookies(res, userId);
-    } else {
-        // Clear cookies even without a valid user session
-        res.cookie('accessToken', '', { httpOnly: true, expires: new Date(0) });
-        res.cookie('refreshToken', '', { httpOnly: true, expires: new Date(0) });
-    }
+    await clearAuthCookies(res, userId);
 
     return successResponse(res, {
         statusCode: 200,
